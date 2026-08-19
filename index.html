@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Editor objednávek RH Elektro s tiskovým výstupem A4.">
+  <title>RH Elektro | Objednávka</title>
+  <link rel="icon" href="assets/rh-elektro-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <span class="eyebrow">RH ELEKTRO</span>
+      <h1>Editor objednávky</h1>
+    </div>
+    <div class="header-actions">
+      <span class="save-status" id="saveStatus">Uloženo v tomto zařízení</span>
+      <button class="button button-secondary" id="resetButton" type="button">Obnovit vzor</button>
+      <button class="button button-secondary button-new" id="newOrderButton" type="button">+ Nová objednávka</button>
+      <button class="button button-primary" id="printButton" type="button">Vytisknout / uložit PDF</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="editor" aria-label="Údaje objednávky">
+      <details open>
+        <summary>Základní údaje</summary>
+        <div class="form-grid">
+          <label>Číslo objednávky<input data-field="orderNumber" value="RHE-2608-001"></label>
+          <label>Datum vystavení<input data-field="issueDate" value="" readonly></label>
+          <p class="field-help full">Řada: RHE–ROK/MĚSÍC–POŘADÍ. Každý měsíc začíná automaticky od 001.</p>
+          <label class="full">Název stavby<input data-field="projectName" value="K_Stonava, č. parc. 360, NNk"></label>
+          <label>Číslo stavby<input data-field="projectNumber" value="IP-12-8034998"></label>
+          <label>Číslo SoD<input data-field="contractNumber" value="4540247403"></label>
+          <label>Termín realizace<input data-field="deadline" value="31. 07. 2026"></label>
+          <label>Termín ČEZ<input data-field="cezDeadline" value="16. 08. 2026"></label>
+        </div>
+      </details>
+
+      <details>
+        <summary>Objednatel</summary>
+        <div class="form-grid">
+          <p class="field-help full">Objednatel je pevně nastavený pro všechny objednávky.</p>
+          <label class="full">Firma<input data-field="buyerName" value="RH Elektro s.r.o." readonly></label>
+          <label class="full">Ulice<input data-field="buyerStreet" value="Nad Tyrkou 99" readonly></label>
+          <label class="full">Město<input data-field="buyerCity" value="739 61 Třinec - Kanada" readonly></label>
+          <label>IČO<input data-field="buyerId" value="27802736" readonly></label>
+          <label>DIČ<input data-field="buyerVat" value="CZ27802736" readonly></label>
+          <label class="full">Kontaktní osoba 1<input data-field="buyerContact" value="Samuel Bocek" readonly></label>
+          <label>Telefon<input data-field="buyerPhone" value="+420 774 084 047" readonly></label>
+          <label>E-mail<input data-field="buyerEmail" value="bocek@rhelektro.com" readonly></label>
+          <label class="full">Kontaktní osoba 2<input data-field="buyerContact2" value="Robin Stafinski" readonly></label>
+          <label>Telefon<input data-field="buyerPhone2" value="+420 725 660 845" readonly></label>
+          <label>E-mail<input data-field="buyerEmail2" value="stafinski@rhelektro.com" readonly></label>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Dodavatel</summary>
+        <div class="profile-manager">
+          <label>Uložený profil dodavatele
+            <select id="supplierProfileSelect" aria-label="Vyberte profil dodavatele"></select>
+          </label>
+          <div class="profile-actions">
+            <input id="newSupplierProfileName" type="text" placeholder="Název nového profilu" aria-label="Název nového profilu">
+            <button class="button profile-save" id="saveSupplierProfile" type="button">Uložit jako nový profil</button>
+            <button class="button profile-delete" id="deleteSupplierProfile" type="button">Smazat profil</button>
+          </div>
+        </div>
+        <div class="form-grid">
+          <label class="full">Firma<input data-field="supplierName" value="Eltrab Group s.r.o."></label>
+          <label class="full">Ulice<input data-field="supplierStreet" value="Lublaňská 1002/9"></label>
+          <label class="full">Město<input data-field="supplierCity" value="120 00 Praha 2"></label>
+          <label>IČO<input data-field="supplierId" value="05060761"></label>
+          <label>DIČ<input data-field="supplierVat" value="CZ05060761"></label>
+          <label class="full">Kontaktní osoba 1<input data-field="supplierContact" value="František Hlavatík"></label>
+          <label>Telefon<input data-field="supplierPhone" value="+420 607 947 718"></label>
+          <label>E-mail<input data-field="supplierEmail" value="hlavatik@eltrab.cz"></label>
+          <label class="full">Kontaktní osoba 2<input data-field="supplierContact2" value="Radim Blažek"></label>
+          <label>Telefon<input data-field="supplierPhone2" value="+420 775 890 602"></label>
+          <label>E-mail<input data-field="supplierEmail2" value="blazek@eltrab.cz"></label>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Položky objednávky</summary>
+        <div class="price-editor">
+          <label>Cena díla<input data-field="contractPrice" data-format="money" type="number" min="0" step="1" value="284460"></label>
+          <label>Skutečná cena<input data-field="actualPrice" data-format="money" type="number" min="0" step="1" value="342681"></label>
+        </div>
+        <div id="itemEditor" class="item-editor"></div>
+        <button class="button button-add" id="addItemButton" type="button">+ Přidat položku</button>
+      </details>
+
+      <details>
+        <summary>Kontakty a poznámky</summary>
+        <div class="form-grid">
+          <label class="full">Kontakt na žadatele<input data-field="applicantName" value="Jakub Smyček - technik ČEZ"></label>
+          <label>Telefon<input data-field="applicantPhone" value="+420 606 472 333"></label>
+          <label>E-mail<input data-field="applicantEmail" value="jakub.smycek@cezdistribuce.cz"></label>
+          <label class="full">Poznámka<textarea data-field="note" rows="3">VB - Eltrab; splatnost 30 dnů</textarea></label>
+          <label class="full">Vystavil<input data-field="issuedBy" value="RH Elektro s.r.o."></label>
+        </div>
+      </details>
+    </aside>
+
+    <section class="preview-area" aria-label="Náhled dokumentu">
+      <article class="sheet" id="orderSheet">
+        <header class="poster-hero">
+          <div class="poster-topline">
+            <span class="poster-logo"><img src="assets/rh-elektro-logo.svg" alt="RH Elektro"></span>
+            <span class="poster-date">VYSTAVENO <b data-output="issueDate"></b></span>
+          </div>
+          <div class="poster-order"><span>OBJEDNÁVKA</span><strong data-output="orderNumber"></strong></div>
+          <div class="poster-project">
+            <span>STAVBA · <b data-output="projectNumber"></b></span>
+            <h1 data-output="projectName"></h1>
+            <p class="poster-contract-line">ČÍSLO SoD <b data-output="contractNumber"></b></p>
+          </div>
+        </header>
+
+        <main class="poster-content">
+          <section class="poster-parties">
+            <div>
+              <span class="poster-tag">OBJEDNATEL</span>
+              <strong data-output="buyerName"></strong>
+              <p><span data-output="buyerStreet"></span><br><span data-output="buyerCity"></span></p>
+              <small>IČO <b data-output="buyerId"></b> · DIČ <b data-output="buyerVat"></b></small>
+              <em class="poster-contacts">
+                <span><b data-output="buyerContact"></b><br><span data-output="buyerPhone"></span> · <span data-output="buyerEmail"></span></span>
+                <span><b data-output="buyerContact2"></b><br><span data-output="buyerPhone2"></span> · <span data-output="buyerEmail2"></span></span>
+              </em>
+            </div>
+            <div>
+              <span class="poster-tag pink">DODAVATEL</span>
+              <strong data-output="supplierName"></strong>
+              <p><span data-output="supplierStreet"></span><br><span data-output="supplierCity"></span></p>
+              <small>IČO <b data-output="supplierId"></b> · DIČ <b data-output="supplierVat"></b></small>
+              <em class="poster-contacts">
+                <span><b data-output="supplierContact"></b><br><span data-output="supplierPhone"></span> · <span data-output="supplierEmail"></span></span>
+                <span><b data-output="supplierContact2"></b><br><span data-output="supplierPhone2"></span> · <span data-output="supplierEmail2"></span></span>
+              </em>
+            </div>
+          </section>
+
+          <section class="project-schedule">
+            <h2>Klíčové termíny realizace</h2>
+            <div class="schedule-dates">
+              <div class="schedule-step">
+                <span class="step-number">01</span>
+                <div><small>REALIZACE DO</small><strong data-output="deadline"></strong></div>
+              </div>
+              <span class="schedule-connector"></span>
+              <div class="schedule-step">
+                <span class="step-number pink">02</span>
+                <div><small>TERMÍN ČEZ</small><strong data-output="cezDeadline"></strong></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="work-scope">
+            <div class="work-heading">
+              <div><h2>Objednané práce</h2></div>
+              <small>Všechny ceny jsou uvedeny bez DPH</small>
+            </div>
+            <div class="work-list" id="itemTable"></div>
+            <div class="work-summary price-pair">
+              <div><span>CENA DÍLA</span><strong data-output="contractPrice"></strong></div>
+              <i></i>
+              <div><span>SKUTEČNÁ CENA</span><strong data-output="actualPrice"></strong></div>
+            </div>
+          </section>
+
+          <section class="poster-bottom">
+            <div class="project-details-card">
+              <div class="details-head"><span>KONTAKT A POZNÁMKY KE STAVBĚ</span><b>ČEZ DISTRIBUCE</b></div>
+              <div class="details-grid">
+                <div class="details-contact">
+                  <div class="contact-identity"><span>JS</span><strong data-output="applicantName"></strong></div>
+                  <div class="contact-methods">
+                    <div><small>TELEFON</small><strong data-output="applicantPhone"></strong></div>
+                    <div><small>E-MAIL</small><strong data-output="applicantEmail"></strong></div>
+                  </div>
+                </div>
+                <div class="details-note">
+                  <div class="notes-heading"><span>POZNÁMKY K REALIZACI</span><small>VOLNÝ TEXT</small></div>
+                  <p data-output="note"></p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="poster-signatures">
+            <div><span>ZA OBJEDNATELE</span><i></i><small><b data-output="issuedBy"></b> · <span data-output="issueDate"></span></small></div>
+            <div><span>ZA DODAVATELE</span><i></i><small><b data-output="supplierName"></b></small></div>
+          </section>
+        </main>
+
+        <footer class="poster-footer"><span>RH ELEKTRO</span></footer>
+      </article>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
